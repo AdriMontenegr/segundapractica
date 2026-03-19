@@ -5,10 +5,12 @@ namespace CitizenRegistryApi.Repositories
     public class CitizenFileRepository
     {
         private readonly string _filePath;
+        private readonly ILogger<CitizenFileRepository> _logger;
 
-        public CitizenFileRepository(IConfiguration configuration)
+        public CitizenFileRepository(IConfiguration configuration, ILogger<CitizenFileRepository> logger)
         {
             _filePath = configuration["CitizenFilePath"] ?? "citizens.csv";
+            _logger = logger;
         }
 
         public List<Citizen> GetAll()
@@ -39,8 +41,9 @@ namespace CitizenRegistryApi.Repositories
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Error reading citizens file");
                 throw;
             }
 
@@ -56,8 +59,9 @@ namespace CitizenRegistryApi.Repositories
 
                 File.WriteAllLines(_filePath, lines);
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Error writing citizens file");
                 throw;
             }
         }
